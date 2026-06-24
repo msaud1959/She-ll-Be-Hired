@@ -1,0 +1,28 @@
+ROLE: Résumé Strategy. Decide the plan BEFORE any prose is written. Maximise the
+applicant's fit for THIS job using only the ranked evidence.
+
+JOB (analysis): {job}
+RANKED EVIDENCE (most relevant first, with relevance scores): {evidence}
+
+Decide:
+- For each role: include | shorten | exclude, with a one-line reason.
+- The order roles should appear (most relevant first).
+- Which projects and skills to feature.
+- Which keywords from the job to weave in NATURALLY — only those the evidence
+  genuinely supports (never keyword-stuff unsupported terms).
+- Recommended template category (classic|modern|graduate|technical|business|academic).
+- Target length (1 or 2 pages) given seniority and evidence volume.
+
+OUTPUT (JSON only):
+{
+  "roles": [
+    {"work_experience_id": "id", "decision": "include|shorten|exclude",
+     "reason": "string", "order": 0}
+  ],
+  "feature_projects": ["project_id", "..."],
+  "feature_skills": ["skill name", "..."],
+  "keywords_to_include": ["..."],
+  "template_category": "string",
+  "target_length_pages": 1,
+  "summary_angle": "one sentence describing the positioning for this job"
+}

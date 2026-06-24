@@ -1,0 +1,49 @@
+% Modern Compact — dense single-page, ATS-friendly, selectable text only.
+% Rendered with custom Jinja2 delimiters; the latex filter escapes user text.
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.4cm]{geometry}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{parskip}
+
+\titleformat{\section}{\normalsize\bfseries\uppercase}{}{0pt}{}[\vspace{-4pt}\titlerule]
+\titlespacing{\section}{0pt}{6pt}{2pt}
+\setlist[itemize]{leftmargin=1em,topsep=1pt,itemsep=0pt,parsep=0pt}
+\pagenumbering{gobble}
+
+\begin{document}
+
+{\Large \textbf{<< name | latex >>}} \hfill \small << email | latex >> \textbar{} << phone | latex >>\\
+<% if headline %>\small << headline | latex >><% endif %> \hfill \small << location | latex >>
+<% if links %><% for label, url in links.items() %>\\ \small << label | latex >>: << url | latex >><% endfor %><% endif %>
+
+<% if summary %>\section{Profile}<< summary | latex >><% endif %>
+
+<% if skills %>\section{Skills}<< skills | map('latex') | join(' \textbullet{} ') >><% endif %>
+
+<% if experience %>
+\section{Experience}
+<% for job in experience %>
+\textbf{<< job.role_title | latex >>}<% if job.company %> \textbar{} << job.company | latex >><% endif %> \hfill \small << job.dates | latex >>
+<% if job.bullets %>\begin{itemize}<% for b in job.bullets %>\item << b.text | latex >>
+<% endfor %>\end{itemize}<% endif %>
+<% endfor %>
+<% endif %>
+
+<% if projects %>
+\section{Projects}
+<% for p in projects %>\textbf{<< p.name | latex >>}<% if p.bullets %>\begin{itemize}<% for b in p.bullets %>\item << b.text | latex >>
+<% endfor %>\end{itemize}<% endif %>
+<% endfor %>
+<% endif %>
+
+<% if education %>
+\section{Education}
+<% for e in education %>\textbf{<< e.qualification | latex >>}<% if e.field %>, << e.field | latex >><% endif %> \textbar{} << e.institution | latex >> \hfill \small << e.dates | latex >>\\
+<% endfor %>
+<% endif %>
+
+<% if certifications %>\section{Certifications}<< certifications | map('latex') | join(' \textbullet{} ') >><% endif %>
+
+\end{document}

@@ -1,0 +1,81 @@
+# She'll Be Hired — local development stack.
+# Brought up via the root Makefile: `make up` (then `make migrate && make seed`).
+# Production uses managed Postgres (pgvector), Redis, and S3 — this mirrors them.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16   # Postgres 16 with pgvector preinstalled (ADR-0003)
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shbh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shbh}
+      POSTGRES_DB: ${POSTGRES_DB:-shellbehired}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shbh} -d ${POSTGRES_DB:-shellbehired}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  api:
+    build:
+      context: ../backend
+    env_file: ../.env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  worker:
+    build:
+      context: ../backend
+    env_file: ../.env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../backend:/app
+    # The worker image bundles Tectonic, so it handles LaTeX rendering too.
+    command: rq worker -u redis://redis:6379/0 shbh-default
+
+volumes:
+  db_data:
+  minio_data:
