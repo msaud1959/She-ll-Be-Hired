@@ -35,3 +35,22 @@ needs no bucket.
   renderer container can be split out later for `LATEX_RENDER_MODE=service`
   (see [latex-pipeline.md](../docs/engineering/latex-pipeline.md)).
 - Secrets come from `.env` (git-ignored). Never commit real credentials.
+
+### pgvector extension privileges
+
+`CREATE EXTENSION vector` requires a superuser (or a role with `CREATE` on the
+database that is allowed to create the extension). The `pgvector/pgvector` image
+runs migrations as the superuser `POSTGRES_USER`, so `make migrate` just works.
+
+On **managed Postgres** (RDS/Cloud SQL/etc.) or a **from-source** install where
+the app role is *not* a superuser, pre-provision the extension once as an admin
+before running migrations:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+The `0001_initial` migration's `CREATE EXTENSION IF NOT EXISTS vector` then
+becomes a safe no-op. (This was confirmed during end-to-end verification against
+a from-source Postgres 16 where the app role lacked superuser.)
+

@@ -75,6 +75,8 @@ See [`docs/engineering/architecture.md`](docs/engineering/architecture.md) for t
 
 This repository contains the **MVP foundation**: the full company/product/engineering documentation set, a runnable FastAPI backend (data model, API surface, core services, and AI-agent scaffolding), LaTeX templates, a Next.js client scaffold, and the local infrastructure to run it all. The [roadmap](docs/ROADMAP.md) tracks what is built versus deferred.
 
+**Verified working** — 22 offline unit tests pass, and the full apply loop has been run end-to-end against a live Postgres 16 + pgvector database: register → upload & parse résumé → add & confirm evidence → analyse a job description → match & rank → generate an ATS-scored, evidence-validated application (credit reserve/commit) → conversational edit → anti-fabrication guard correctly flagging unverified additions instead of inventing them.
+
 ## Licensing & ownership
 
 Proprietary. © She'll Be Hired. See [`LICENSE`](LICENSE).

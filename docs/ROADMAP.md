@@ -20,8 +20,13 @@ The runnable skeleton everything else hangs off.
 - ✅ LaTeX templates (classic, modern compact, graduate)
 - ✅ Pluggable embeddings provider (Voyage / OpenAI / fake) + pgvector index
 - ✅ Credit ledger (reserve/commit) + Stripe scaffolding
+- ✅ Career knowledge-base endpoints incl. evidence confirm (verified evidence)
 - ✅ Next.js client scaffold + typed API client
-- ✅ Test suite running offline (fake AI providers)
+- ✅ Test suite running offline (fake AI providers) — 22 passing
+- ✅ **End-to-end verified on live Postgres 16 + pgvector**: register → upload &
+  parse résumé → add & confirm evidence → analyse JD → match → generate
+  (ATS-scored, credit reserve/commit) → chat edit → anti-fabrication guard
+  flagging unverified additions instead of inventing them
 
 ## M1 — Core loop, end-to-end (OKR O1: prove the loop)
 Make one user able to go upload → knowledge base → JD → tailored résumé + cover letter → edit → download, for real.
