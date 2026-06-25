@@ -36,6 +36,25 @@ class GenerationOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class DocumentVersionOut(BaseModel):
+    id: uuid.UUID
+    version_no: int
+    created_by: str
+    change_summary: str | None
+    content: dict[str, Any]
+
+    model_config = {"from_attributes": True}
+
+
+class DocumentVersionSummary(BaseModel):
+    id: uuid.UUID
+    version_no: int
+    created_by: str
+    change_summary: str | None
+
+    model_config = {"from_attributes": True}
+
+
 class ChatEditRequest(BaseModel):
     instruction: str
 

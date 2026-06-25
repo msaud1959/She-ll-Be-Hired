@@ -17,6 +17,8 @@ from app.models.user import User, UserProfile
 from app.schemas.generation import (
     ChatEditRequest,
     ChatEditResponse,
+    DocumentVersionOut,
+    DocumentVersionSummary,
     GenerationCreate,
     GenerationOut,
     TemplateOut,
@@ -100,10 +102,17 @@ async def create_generation(
         pdf_key = new_key(f"pdf/{user.id}", "resume.pdf")
         storage.put(pdf_key, result.pdf_bytes, "application/pdf")
 
+    # Keep résumé sections at the top level (the chat editor + validator expect
+    # that shape); attach the cover letter under a reserved key so the UI can show
+    # it without disturbing résumé editing.
+    version_content = dict(result.content)
+    if result.cover_letter:
+        version_content["_cover_letter"] = result.cover_letter
+
     version = DocumentVersion(
         generated_document_id=doc.id,
         version_no=1,
-        content=result.content,
+        content=version_content,
         latex_source=result.latex_source,
         storage_key_pdf=pdf_key,
         created_by="system",
@@ -185,6 +194,38 @@ async def get_generation(
 ) -> GeneratedDocument:
     doc = await _load_doc(db, gen_id, user.id)
     return doc
+
+
+@router.get("/generations/{gen_id}/versions/current", response_model=DocumentVersionOut)
+async def current_version(
+    gen_id: str, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+) -> DocumentVersion:
+    doc = await _load_doc(db, gen_id, user.id)
+    version = (
+        await db.execute(
+            select(DocumentVersion)
+            .where(DocumentVersion.generated_document_id == doc.id)
+            .order_by(DocumentVersion.version_no.desc())
+        )
+    ).scalars().first()
+    if version is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No version yet")
+    return version
+
+
+@router.get("/generations/{gen_id}/versions", response_model=list[DocumentVersionSummary])
+async def list_versions(
+    gen_id: str, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+) -> list[DocumentVersion]:
+    doc = await _load_doc(db, gen_id, user.id)
+    rows = (
+        await db.execute(
+            select(DocumentVersion)
+            .where(DocumentVersion.generated_document_id == doc.id)
+            .order_by(DocumentVersion.version_no.desc())
+        )
+    ).scalars().all()
+    return list(rows)
 
 
 @router.post("/generations/{gen_id}/chat", response_model=ChatEditResponse)
